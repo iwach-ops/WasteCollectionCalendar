@@ -1,7 +1,7 @@
 const strasseSelect = document.getElementById("strasseId");
 const hausNummerSelect = document.getElementById("hausNummerId");
 const termineAnzeige = document.getElementById("termineAnzeigeId");
-
+const hinweiseAnzeige = document.getElementById("hinweiseAnzeigeId");
 
 
 
@@ -58,6 +58,7 @@ fetch("http://localhost:3000/strassen")
 termineAnzeige.textContent = "Abfuhrtermine werden hier angezeigt";
 
 
+
 strasseSelect.addEventListener("change", (event) => {
     const selectedStrasse = strasseSelect.value;
 
@@ -75,6 +76,7 @@ strasseSelect.addEventListener("change", (event) => {
     hausNummerSelect.hidden = true;
     hausNummerSelect.innerHTML = "";
     termineAnzeige.textContent = "";
+    hinweiseAnzeige.textContent = "";
 
     if (selectedStrasse === "") {
         return;
@@ -116,6 +118,7 @@ strasseSelect.addEventListener("change", (event) => {
 
                 });
 
+
                 if (
                     localStorage.getItem("adresse") !== null &&
                     adressObjekt?.strasse === selectedStrasse &&
@@ -146,7 +149,7 @@ hausNummerSelect.addEventListener("change", () => {
     const selectedHausNummer = hausNummerSelect.value;
     const selectedStrasse = strasseSelect.value;
 
-
+    //Notification.requestPermission()
 
     abfuhrPlatz.hausnummer = selectedHausNummer;
 
@@ -157,6 +160,7 @@ hausNummerSelect.addEventListener("change", () => {
     }
 
     termineAnzeige.textContent = "";
+    hinweiseAnzeige.textContent = "";
 
     if (selectedHausNummer) {
         console.log("Ausgewählte Adresse:", selectedStrasse, " ", selectedHausNummer);
@@ -188,8 +192,61 @@ hausNummerSelect.addEventListener("change", () => {
                     "Bioabfall: " + abfuhrTermine["Bioabfall"][0] + "\n" +
                     "Altpapier: " + abfuhrTermine["Altpapier"][0] + "\n" +
                     "Gelbe Tonne: " + abfuhrTermine["Gelbe Tonne"][0];
+
                 console.log("Abfuhrtermine:", abfuhrTermine);
                 console.log(abfuhrPlatz)
+
+                const heute = new Date();
+                const heuteFormatiert = heute.toLocaleDateString("de-DE");
+
+
+                const morgen = new Date();
+                morgen.setDate(morgen.getDate() + 1);
+                const morgenFormatiert = morgen.toLocaleDateString("de-DE");
+
+
+                console.log("Morgen:", morgen);
+                //abfuhrTermine["Bioabfall"] = [];
+
+                Object.entries(abfuhrTermine).forEach(([muellart, termine]) => {
+
+                    if (termine.length === 0) {
+                        return;
+                    }
+                    //localStorage.setItem("abfuhrTermine", JSON.stringify(abfuhrTermine));
+                    const abfuhrDatum = termine[0].slice(-10);
+
+                    if (abfuhrDatum === heuteFormatiert) {
+                        console.log(`HEUTE ist ${muellart}-Abfuhr!`);
+                        hinweiseAnzeige.textContent += `\n🔔 HEUTE ist ${muellart}-Abfuhr!`;
+                    }
+
+
+                    if (abfuhrDatum === morgenFormatiert) {
+                        console.log(`MORGEN ist ${muellart}-Abfuhr!`);
+                        hinweiseAnzeige.textContent += `\n🔔 MORGEN ist ${muellart}-Abfuhr!`;
+                    }
+
+
+                    const erinnerungsId = `${muellart}_${abfuhrDatum}`;
+                    const bereitsErinnert = localStorage.getItem(erinnerungsId);
+                    console.log("Erinnerungs-ID:", erinnerungsId);
+                    console.log("Bereits erinnert:", bereitsErinnert);
+                    console.log(`Nächster Termin für ${muellart}:`, abfuhrDatum);
+                    if (abfuhrDatum === morgenFormatiert && bereitsErinnert !== "true") {
+                        new Notification("Müllkalender", {
+                            body: `Morgen ist ${muellart}-Abfuhr!`
+
+                        });
+                        localStorage.setItem(erinnerungsId, "true");
+                    }
+                });
+
+                //localStorage.removeItem("Restabfall_23.11.2026")
+
+                // console.log("Nächster Bioabfall:", abfuhrTermine["Bioabfall"][0]);
+
+
             })
             .catch(error => {
                 console.error("Fehler beim Laden der Abfuhrtermine:", error);
