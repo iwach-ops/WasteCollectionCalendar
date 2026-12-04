@@ -3,6 +3,7 @@ const hausNummerSelect = document.getElementById("hausNummerId");
 const termineAnzeige = document.getElementById("termineAnzeigeId");
 const hinweiseAnzeige = document.getElementById("hinweiseAnzeigeId");
 
+const API_BASE_URL = `http://${window.location.hostname}:3000`;
 
 
 let abfuhrPlatz = {
@@ -17,7 +18,7 @@ const adressObjekt = gespeicherteAdresse
     ? JSON.parse(gespeicherteAdresse)
     : null;
 
-fetch("http://localhost:3000/strassen")
+fetch(`${API_BASE_URL}/strassen`)
     //.then(response => response.json())
     .then(response => {
         if (!response.ok) {
@@ -85,7 +86,7 @@ strasseSelect.addEventListener("change", (event) => {
 
 
 
-    fetch(`http://localhost:3000/hausnummern?strasse=${encodeURIComponent(selectedStrasse)}`)
+    fetch(`${API_BASE_URL}/hausnummern?strasse=${encodeURIComponent(selectedStrasse)}`)
         //.then(response => response.json())
         .then(response => {
             if (!response.ok) {
@@ -169,7 +170,7 @@ hausNummerSelect.addEventListener("change", () => {
 
 
 
-        fetch(`http://localhost:3000/termine?strasse=${encodeURIComponent(selectedStrasse)}&hausnummer=${encodeURIComponent(selectedHausNummer)}`)
+        fetch(`${API_BASE_URL}/termine?strasse=${encodeURIComponent(selectedStrasse)}&hausnummer=${encodeURIComponent(selectedHausNummer)}`)
 
             //.then(response => response.json())
 
