@@ -198,12 +198,20 @@ hausNummerSelect.addEventListener("change", () => {
                 console.log(abfuhrPlatz)
 
                 const heute = new Date();
-                const heuteFormatiert = heute.toLocaleDateString("de-DE");
+                const heuteFormatiert = heute.toLocaleDateString("de-DE", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric"
+                });
 
 
                 const morgen = new Date();
                 morgen.setDate(morgen.getDate() + 1);
-                const morgenFormatiert = morgen.toLocaleDateString("de-DE");
+                const morgenFormatiert = morgen.toLocaleDateString("de-DE", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric"
+                });
 
 
                 console.log("Morgen:", morgen);
